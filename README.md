@@ -2,6 +2,8 @@
 
 Quota zeigt die Codex-Kontingente mehrerer ChatGPT-Konten im Browser. Pro Konto erscheinen verbleibende Prozentwerte, lokale Reset-Zeiten und Countdowns. Die Zuordnung erfolgt anhand der gemeldeten Dauer von 300 oder 10.080 Minuten. Andere ChatGPT-Nachrichtenlimits und API-Kosten sind nicht enthalten. Fehlende Zeitfenster erscheinen als „Nicht verfügbar“.
 
+Quota ist ein unabhängiges Community-Projekt. Die Anwendung läuft lokal und benötigt für Live-Daten eine Anmeldung bei OpenAI. Der optionale Link „Codex Reset“ führt zu einer externen Website. Quota übermittelt über diesen Link keine Kontodaten.
+
 ## Start
 
 Benötigt werden Node.js ab 22 und eine aktuelle [Codex CLI](https://developers.openai.com/codex/cli/) im PATH. Für die Webanwendung selbst sind keine npm-Abhängigkeiten erforderlich.
@@ -15,7 +17,7 @@ codex --version
 npm start
 ~~~
 
-Für den ersten Schritt benötigst du Zugriff auf das private Repository. Bei bereits vorhandenem Projekt wechsle direkt in den Projektordner. Wenn die Codex CLI bereits installiert ist, kannst du die globale Installation überspringen.
+Bei bereits vorhandenem Projekt wechsle direkt in den Projektordner. Wenn die Codex CLI bereits installiert ist, kannst du die globale Installation überspringen.
 
 Öffne [Quota](http://127.0.0.1:3210). Unter Windows funktioniert bei gesperrten PowerShell-Skripten auch npm.cmd oder direkt `node server.js`. Die Demo zeigt ausschließlich Beispieldaten.
 
@@ -78,4 +80,8 @@ Die verbundenen Konten werden beim Start aus den lokalen Profilen geladen. Um de
 
 ## Tests
 
-`npm test` prüft die Fensterzuordnung und startet einen temporären Testserver auf Port 18327 mit simulierter CLI. Es werden keine echten Konten benötigt.
+`npm test` prüft Zeitfenster, Empfehlungen, Sortierung sowie die Profilverwaltung und startet einen temporären Testserver auf Port 18327 mit simulierter CLI. Es werden keine echten Konten benötigt.
+
+## Lizenz
+
+Der eigene Code und die Dokumentation dieses Projekts sind unter [CC0 1.0 Universal](LICENSE) freigegeben. Du darfst sie ohne Namensnennung verwenden, ändern und weitergeben, auch kommerziell. Für die separat installierte Codex CLI und externe Dienste gelten deren eigene Bedingungen. Markenrechte bleiben unberührt.

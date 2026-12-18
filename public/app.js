@@ -75,22 +75,16 @@ function drawPlan(data){
     const info=element('div','laneInfo')
     const name=element('strong','',r.name)
     const dot=element('span','state '+(r.issue?'unknown':r.ready?'usable':'blocked'))
-    dot.title=r.issue||(r.ready?'Jetzt nutzbar':'Jetzt erschöpft')
+    const left=a.short?.left
+    const state=r.issue||(r.ready?'Jetzt nutzbar':'Jetzt erschöpft')
+    dot.title=state+' · 5 Std. '+(left==null?'unbekannt':pct(left)+' übrig')
+    dot.style.setProperty('--left',(left??0)+'%')
     dot.setAttribute('role','img')
     dot.setAttribute('aria-label',dot.title)
-    name.append(dot)
+    name.prepend(dot)
     info.append(name)
     const id=[a.email!==r.name?a.email:null,a.workspaceHint?'…'+a.workspaceHint:null].filter(Boolean).join(' · ')
     if(id)info.append(element('small','',id))
-    const graph=element('div','graph')
-    const current=element('div','currentQuota')
-    if(r.ready)current.append(element('span','short','5 h '+pct(a.short.left)))
-    if(!r.issue){
-      const week=element('span','week','Woche '+pct(a.week.left))
-      week.append(weekBar(a.week.left))
-      current.append(week)
-    }
-    current.title='Aktueller Rest'
     const track=element('div','track')
     if(r.availableFrom<start+horizon){
       const bar=element('div','openTime')
@@ -111,8 +105,7 @@ function drawPlan(data){
       track.append(point)
     }
     if(!r.events.length)track.append(element('span','noReset',r.issue||'Kein Reset gemeldet'))
-    graph.append(current,track)
-    row.append(info,graph)
+    row.append(info,track)
     return row
   }))
 }

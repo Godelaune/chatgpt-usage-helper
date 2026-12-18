@@ -1,5 +1,6 @@
 {
   "name":"quota-monitor",
+  "license":"CC0-1.0",
   "private":true,
   "type":"module",
   "engines":{"node":">=22"},

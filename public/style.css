@@ -15,7 +15,10 @@ button:disabled{opacity:.55;cursor:default}
 .primary{color:white;background:var(--purple);border-color:transparent;box-shadow:0 2px 4px #33208421}
 .primary:hover{background:#5034ce}
 .ghost{background:none;border-color:transparent;color:var(--muted)}
-#demo{margin-left:auto;color:var(--purple);padding:0 8px}
+#codexReset{margin-left:auto}
+#codexReset,#demo{color:var(--purple);padding:0 8px;white-space:nowrap}
+@media(max-width:480px){#codexReset,#demo{padding:0 4px;font-size:12px}}
+@media(max-width:360px){nav strong{font-size:0;gap:0}}
 button svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .toolbar,footer{justify-content:space-between}
 .toolbar{margin:56px 0 28px}
@@ -102,14 +105,11 @@ details label{display:block;margin-top:10px;font-size:14px}
 .laneInfo{overflow-wrap:anywhere}
 .laneInfo strong,.laneInfo small{display:block}
 .lane{padding-block:5px}
-.state{display:inline-block;width:9px;height:9px;margin-left:7px;vertical-align:2px;border-radius:50%;background:#979eb0}
-.usable{background:#0aa87f}
-.blocked{background:#e18a32}
-.graph{display:grid;grid-template-columns:144px minmax(0,1fr);align-items:center;gap:22px;font-size:12px;font-variant-numeric:tabular-nums}
-.currentQuota{display:grid;grid-template-rows:26px 26px;align-items:center;font-weight:600}
-.currentTitle{color:var(--muted);font-weight:600}
-.currentQuota .short{color:#6743d2}
-.currentQuota .week{grid-row:2;color:#047965;display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
+.laneInfo strong{display:flex;align-items:baseline;gap:7px}
+.state{flex:none;width:27px;height:9px;align-self:flex-start;margin-top:7px;border-radius:6px;cursor:help;color:#979eb0;background:linear-gradient(to right,currentColor var(--left),var(--empty,#e6e8ee) var(--left));box-shadow:inset 0 0 0 1px currentColor}
+.usable{color:#0aa87f;--empty:#def5ee}
+.blocked{color:#df852b;--empty:#fff0dd}
+.track{font-variant-numeric:tabular-nums}
 .weekBar{display:inline-block;width:44px;height:6px;border-radius:6px;vertical-align:2px;margin-left:6px;background:linear-gradient(to right,#099c7c var(--left),#cedfdc var(--left))}
 .picked{background:#fbfaff;box-shadow:inset 4px 0 #7150df}
 .track{height:54px;position:relative;background:linear-gradient(to right,#e5e6f0 1px,transparent 1px) 0 0/16.6666667% 100%;box-shadow:1px 0 #e5e6f0}
@@ -129,7 +129,6 @@ details label{display:block;margin-top:10px;font-size:14px}
 .laneInfo,.controls>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .laneInfo small{order:3}
 .lane{padding-block:8px;gap:3px}
-.graph{grid-template-columns:116px minmax(0,1fr);gap:18px;font-size:11px}
 .weekBar{width:30px}
 .point span{font-size:11px;padding-inline:3px}
 .planTop,.footnote,.advice{padding:16px 20px}
@@ -141,7 +140,6 @@ details label{display:block;margin-top:10px;font-size:14px}
 .ticks span:nth-child(even){visibility:hidden}
 .ticks{font-size:10px}
 .planGrid{padding-inline:14px 20px}
-.graph{grid-template-columns:105px minmax(0,1fr);gap:16px}
 .weekBar{width:24px;margin-left:3px}
 .point span{font-size:10px}
 }
