@@ -7,9 +7,15 @@ Quota zeigt die Codex-Kontingente mehrerer ChatGPT-Konten im Browser. Pro Konto 
 Benötigt werden Node.js ab 22 und eine aktuelle [Codex CLI](https://developers.openai.com/codex/cli/) im PATH. Für die Webanwendung selbst sind keine npm-Abhängigkeiten erforderlich.
 
 ~~~sh
+git clone https://github.com/Godelaune/chatgpt-usage-helper.git
+cd chatgpt-usage-helper
+node --version
 npm install -g @openai/codex
+codex --version
 npm start
 ~~~
+
+Für den ersten Schritt benötigst du Zugriff auf das private Repository. Bei bereits vorhandenem Projekt wechsle direkt in den Projektordner. Wenn die Codex CLI bereits installiert ist, kannst du die globale Installation überspringen.
 
 Öffne [Quota](http://127.0.0.1:3210). Unter Windows funktioniert bei gesperrten PowerShell-Skripten auch npm.cmd oder direkt `node server.js`. Die Demo zeigt ausschließlich Beispieldaten.
 
@@ -36,6 +42,23 @@ Nur auf einem vertrauenswürdigen Einzelbenutzersystem betreiben. Der Dienst lau
 | PORT | 3210 | Lokaler HTTP-Port |
 | QUOTA_HOME | ~/.quota-monitor | Eigener Datenordner außerhalb des Projekts |
 | CODEX_BIN | codex | Optionaler absoluter Pfad zum Programm oder zur npm-Datei codex.js |
+
+## Beenden und erneut starten
+
+Beende den Server im Terminal mit Strg+C. Beim nächsten Start genügt im Projektordner:
+
+~~~sh
+npm start
+~~~
+
+Die verbundenen Konten werden beim Start aus den lokalen Profilen geladen. Um den aktuellen Stand sofort abzurufen, klicke in der Übersicht auf den kreisförmigen Pfeil.
+
+## Häufige Probleme
+
+- **Port belegt (EADDRINUSE)** – Läuft Quota schon, öffne die vorhandene Instanz. Einen anderen Port wählst du in Linux mit `PORT=3211 npm start` oder in PowerShell mit `$env:PORT=3211; npm.cmd start`. Öffne dann http://127.0.0.1:3211.
+- **CLI nicht gefunden** – Prüfe `codex --version` im selben Terminal. Starte nach der Installation gegebenenfalls das Terminal neu oder setze CODEX_BIN.
+- **Anmeldung öffnet sich nicht** – Klicke im Dialog auf „OpenAI öffnen“. Lasse den Server während der gesamten Anmeldung laufen. Verwende bei einem entfernten Backend den Gerätecode.
+- **Kein Wochenwert** – Quota zeigt nur die Zeitfenster, die OpenAI für dieses Konto meldet. Ein fehlender Wert bedeutet nicht, dass das Kontingent verbraucht ist.
 
 ## Tests
 
