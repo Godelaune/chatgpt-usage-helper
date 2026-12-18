@@ -1,0 +1,42 @@
+# ChatGPT Usage Helper
+
+Quota zeigt die Codex-Kontingente mehrerer ChatGPT-Konten im Browser. Pro Konto erscheinen verbleibende Prozentwerte, lokale Reset-Zeiten und Countdowns. Die Zuordnung erfolgt anhand der gemeldeten Dauer von 300 oder 10.080 Minuten. Andere ChatGPT-Nachrichtenlimits und API-Kosten sind nicht enthalten. Fehlende Zeitfenster erscheinen als „Nicht verfügbar“.
+
+## Start
+
+Benötigt werden Node.js ab 22 und eine aktuelle [Codex CLI](https://developers.openai.com/codex/cli/) im PATH. Für die Webanwendung selbst sind keine npm-Abhängigkeiten erforderlich.
+
+~~~sh
+npm install -g @openai/codex
+npm start
+~~~
+
+Öffne [Quota](http://127.0.0.1:3210). Unter Windows funktioniert bei gesperrten PowerShell-Skripten auch npm.cmd oder direkt `node server.js`. Die Demo zeigt ausschließlich Beispieldaten.
+
+## Anmeldung
+
+1. Klicke auf „Konto hinzufügen“, vergib optional einen Namen und wähle „Mit ChatGPT anmelden“.
+2. Schließe die Anmeldung bei OpenAI ab. Die Übersicht aktualisiert sich automatisch. Für jedes weitere Konto wiederhole den Vorgang. Falls der Browser automatisch das erste Konto wählt, öffne den Anmeldelink aus dem Dialog in einem privaten Browserfenster.
+3. Bei einem entfernten Linux-Server starte die Anwendung dort und richte auf deinem Rechner einen SSH-Tunnel ein. Öffne anschließend dieselbe lokale Adresse und verwende „Mit Gerätecode verbinden“. Je nach Konto muss diese Methode in den Sicherheitseinstellungen freigeschaltet werden.
+
+~~~sh
+ssh -N -L 3210:127.0.0.1:3210 benutzer@server
+~~~
+
+Die Anmeldung autorisiert die Codex CLI für das jeweilige Konto. Sie ist kein Zugriffsschutz für das Dashboard. Das Backend nutzt den [Codex App Server](https://developers.openai.com/codex/app-server/) über stdio mit account/login/start, account/read und account/rateLimits/read. Die Oberfläche fordert alle fünf Minuten neue Werte an, solange sie aktiv ist. Nach einem Abruffehler sind alte Werte als veraltet markiert. Bei abgelaufener Anmeldung das betroffene Profil entfernen und neu verbinden.
+
+## Lokale Daten
+
+Nur auf einem vertrauenswürdigen Einzelbenutzersystem betreiben. Der Dienst lauscht auf 127.0.0.1 und hat keine eigene Benutzerverwaltung. Andere lokale Prozesse und Benutzer können auf das Dashboard zugreifen. Nicht öffentlich freigeben. Die CLI speichert sensible Anmeldedaten in auth.json pro Profil auf dem Server. Schütze den Profilordner und seine Sicherungen. Keine Anmeldelinks oder Gerätecodes weitergeben.
+
+„×“ entfernt nach Bestätigung das lokale Profil mit allen zugehörigen Dateien. Das ChatGPT-Konto selbst bleibt erhalten. Der normale Codex-Profilordner wird nicht eingebunden.
+
+| Variable | Vorgabe | Funktion |
+| --- | --- | --- |
+| PORT | 3210 | Lokaler HTTP-Port |
+| QUOTA_HOME | ~/.quota-monitor | Eigener Datenordner außerhalb des Projekts |
+| CODEX_BIN | codex | Optionaler absoluter Pfad zum Programm oder zur npm-Datei codex.js |
+
+## Tests
+
+`npm test` prüft die Fensterzuordnung und startet einen temporären Testserver auf Port 18327 mit simulierter CLI. Es werden keine echten Konten benötigt.

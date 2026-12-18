@@ -1,0 +1,8 @@
+_private/
+.env*
+node_modules/
+.quota-monitor/
+auth.json
+*.log
+probe-*/
+test-data-*/

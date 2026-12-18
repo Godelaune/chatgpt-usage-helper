@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quota · Codex-Kontingente</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><nav>
+<strong><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#6247e8"/><path d="M8 21V15M15 22V8M22 22V12" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>Quota</strong>
+<span class="divider"></span> Codex Monitor
+<button id="demo" class="ghost">Demo ansehen</button>
+</nav></header>
+<main>
+<section class="toolbar">
+<div><h1>Kontingente</h1><div id="subtitle">Verfügbare Codex-Nutzung deiner ChatGPT-Konten</div></div>
+<div class="actions"><button id="refresh" title="Aktualisieren" aria-label="Aktualisieren" hidden><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg></button>
+<button class="primary" id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Konto hinzufügen</button></div>
+</section>
+<p id="alert" role="alert" hidden></p>
+<section id="empty" hidden>
+<div class="art" aria-hidden="true"><div class="tile back"></div><div class="tile middle"></div><div class="tile front"><i></i><b></b><b></b></div></div>
+<h2>Dein erstes Konto verbinden</h2>
+<p>Sieh auf einen Blick, wie viel vom 5-Stunden- und Wochenkontingent übrig ist und wann beide zurückgesetzt werden.</p>
+<button class="primary" id="first">Mit ChatGPT anmelden <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+</section>
+<section id="list" hidden>
+<div class="row heading"><span>Konto</span><span>5 Stunden</span><span>Woche</span></div>
+<div id="rows"></div>
+</section>
+<footer><span id="status"></span><span id="zone"></span></footer>
+</main>
+<dialog id="login">
+<button class="close ghost" aria-label="Schließen">×</button>
+<h2>Konto verbinden</h2>
+<div id="choices">
+<p>Melde dich bei OpenAI mit dem gewünschten ChatGPT-Konto an. Für weitere Konten kannst du den Anmeldelink in einem privaten Browserfenster öffnen.</p>
+<label for="label">Kontoname <small>(optional)</small></label>
+<input id="label" maxlength="50" placeholder="z. B. Privat oder Arbeit">
+<button id="direct" class="primary">Mit ChatGPT anmelden ↗</button>
+<button id="device">Mit Gerätecode verbinden</button>
+<small>Wähle den Gerätecode, wenn der Server auf einem anderen Rechner läuft.</small>
+</div>
+<div id="pending" hidden>
+<p id="hint" role="status"></p><code id="code" hidden></code>
+<a class="primary" id="url" target="_blank" rel="noopener noreferrer" hidden>OpenAI öffnen ↗</a>
+<p id="warning" hidden>Gib den Code nur auf der verlinkten OpenAI-Seite ein. Teile ihn mit niemandem.</p>
+<button id="cancel">Abbrechen</button>
+</div>
+</dialog>
+<dialog id="remove"><h2>Konto entfernen?</h2><p></p><button id="confirm">Lokal entfernen</button><button class="close">Abbrechen</button></dialog>
+</body></html>
