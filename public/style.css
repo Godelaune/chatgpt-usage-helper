@@ -76,3 +76,6 @@ code{display:block;text-align:center;padding:12px;background:#f2effe;color:var(-
 .toolbar{align-items:flex-start;flex-direction:column;gap:20px;margin-top:32px}
 }
 @media(max-width:480px){nav{font-size:0;gap:0}.divider{display:none}#empty{padding:35px 20px}.row{padding:18px;gap:14px}.value strong{font-size:21px}.value span{font-size:12px}.time{font-size:12px}}
+button.ghost.edit{height:auto;padding:2px 0;color:var(--purple);font-size:12px}
+summary{cursor:pointer;color:var(--purple);font-size:14px}
+details label{display:block;margin-top:10px;font-size:14px}

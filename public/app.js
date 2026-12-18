@@ -51,10 +51,21 @@ function render(){
   $('rows').replaceChildren(...data.map(a=>{
     const row=element('article','row')
     const person=element('div','person')
-    const name=a.label||a.email||'ChatGPT'
+    const name=a.label||a.workspaceName||a.email||'ChatGPT'
     const details=element('div')
     details.append(element('strong','',name))
-    if(a.label&&a.email)details.append(element('span','meta',a.email))
+    if(name!==a.email&&a.email)details.append(element('span','meta',a.email))
+    if(a.workspaceHint && a.plan==='Business')details.append(element('span','meta','Workspace · …'+a.workspaceHint))
+    if(a.duplicate)details.append(element('span','error','Dieser Workspace ist bereits verbunden.'))
+    if(!demo){
+      const edit=element('button','ghost edit','Name ändern')
+      edit.onclick=()=>{
+        selected=a.id
+        $('newName').value=a.label||a.workspaceName||''
+        $('rename').showModal()
+      }
+      details.append(edit)
+    }
     if(a.updated)details.append(element('span','meta',[a.plan,'Stand '+clock.format(a.updated)+' Uhr'].filter(Boolean).join(' · ')))
     person.append(element('span','avatar',name[0].toUpperCase()),details)
     row.append(person)
@@ -83,16 +94,26 @@ function error(e){
   $('alert').hidden=false
   $('alert').textContent=e.message||'Keine Verbindung zum Server.'
 }
+let generation=0
 async function load(refresh=false){
+  const version=++generation
   clearTimeout(timer)
   try{
     if(refresh)await api('refresh',{})
-    accounts=await api('accounts')
+    const result=await api('accounts')
+    if(version!==generation)return
+    accounts=result
+    if(attempt?.id && accounts.some(a=>a.id===attempt.id))complete(attempt)
     $('alert').hidden=true
     render()
     if(accounts.some(a=>a.busy))timer=setTimeout(load,1200)
   }catch(e){error(e);timer=setTimeout(load,10000)}
 }
+$('saveName').onclick=async()=>{
+  $('rename').close()
+  try{await api('rename',{id:selected,label:$('newName').value});load()}catch(e){error(e)}
+}
+$('newName').onkeydown=e=>{if(e.key==='Enter')$('saveName').click()}
 $('confirm').onclick=async()=>{
   $('remove').close()
   try{await api('remove',{id:selected});load()}catch(e){error(e)}
@@ -103,6 +124,8 @@ $('add').onclick=()=>{
   $('choices').hidden=false
   $('pending').hidden=true
   $('label').value=''
+  $('workspace').value=''
+  $('business').open=false
   login.showModal()
 }
 $('first').onclick=()=>{$('add').click();start(false)}
@@ -122,7 +145,7 @@ async function start(device){
   const tab=device?null:window.open('about:blank','_blank')
   if(tab)tab.opener=null
   try{
-    const {id,userCode,verificationUrl}=await api('login',{device,label:$('label').value})
+    const {id,userCode,verificationUrl}=await api('login',{device,label:$('label').value,workspace:$('workspace').value.trim()})
     if(current!==attempt){tab?.close();await api('cancel',{id});return}
     current.id=id
     $('url').href=verificationUrl
@@ -130,17 +153,17 @@ async function start(device){
     $('code').hidden=$('warning').hidden=!device
     $('code').textContent=userCode||''
     $('hint').textContent=device?'Öffne OpenAI und bestätige diesen Gerätecode.':'Schließe die Anmeldung bei OpenAI ab. Falls sich kein Tab öffnet, nutze den Link unten.'
-    if(tab)tab.location.replace(verificationUrl)
+    current.tab=tab
+    try{if(tab)tab.location.replace(verificationUrl)}catch{}
     while(current===attempt){
       await new Promise(resolve=>setTimeout(resolve,1500))
       if(current!==attempt)return
-      const {status}=await api('status',{id})
+      let status
+      try{({status}=await api('status',{id}))}catch{load();continue}
       if(current!==attempt)return
-      if(status==='failed')throw Error('Anmeldung abgebrochen oder abgelaufen. Bitte erneut versuchen.')
+      if(status==='failed')throw Error('Anmeldung abgebrochen, abgelaufen oder falscher Workspace. Bitte erneut versuchen.')
       if(status==='ok'){
-        attempt=null
-        login.close()
-        demo=false
+        complete(current)
         await load()
         return
       }
@@ -153,6 +176,15 @@ async function start(device){
     }
   }
 }
+function complete(current){
+  if(attempt!==current)return
+  attempt=null
+  demo=false
+  login.close()
+  try{current.tab?.close()}catch{}
+}
+window.addEventListener('focus',()=>load())
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})
 setInterval(()=>{if(!demo)load(true)},300000)
 setInterval(()=>{if(!document.querySelector('button.delete:focus'))render()},30000)
 load()

@@ -31,6 +31,14 @@ ssh -N -L 3210:127.0.0.1:3210 benutzer@server
 
 Die Anmeldung autorisiert die Codex CLI für das jeweilige Konto. Sie ist kein Zugriffsschutz für das Dashboard. Das Backend nutzt den [Codex App Server](https://developers.openai.com/codex/app-server/) über stdio mit account/login/start, account/read und account/rateLimits/read. Die Oberfläche fordert alle fünf Minuten neue Werte an, solange sie aktiv ist. Nach einem Abruffehler sind alte Werte als veraltet markiert. Bei abgelaufener Anmeldung das betroffene Profil entfernen und neu verbinden.
 
+## Mehrere Business-Workspaces
+
+Eine Anmeldung verbindet jeweils einen ChatGPT-Workspace. Die installierte Codex-Schnittstelle liefert keine vollständige Liste aller Mitgliedschaften. Um mit derselben E-Mail ein weiteres Unternehmen hinzuzufügen, öffne „Konto hinzufügen“, trage den Firmennamen ein und wähle bei OpenAI den weiteren Workspace.
+
+Falls OpenAI automatisch denselben Workspace verwendet, öffne „Mehrere Business-Workspaces?“ und gib vor der Anmeldung die ChatGPT-Workspace-ID des zweiten Unternehmens ein. Sie hat das Format einer UUID. Frage bei Bedarf den Workspace-Admin. Quota prüft die ID nach der Anmeldung. Eine unpassende Anmeldung wird verworfen. Die ID allein gewährt keinen Zugriff.
+
+Der Tarif „team“ erscheint als „Business“. Wenn die CLI keinen Firmennamen liefert, kannst du über „Name ändern“ einen lokalen Anzeigenamen speichern. Die letzten acht Zeichen der Workspace-ID erleichtern den Vergleich. Verschiedene E-Mail-Adressen im selben Workspace bleiben eigenständige Einträge. Nur bei gleicher E-Mail und gleicher Workspace-ID erscheint ein Hinweis auf eine doppelte Verbindung.
+
 ## Lokale Daten
 
 Nur auf einem vertrauenswürdigen Einzelbenutzersystem betreiben. Der Dienst lauscht auf 127.0.0.1 und hat keine eigene Benutzerverwaltung. Andere lokale Prozesse und Benutzer können auf das Dashboard zugreifen. Nicht öffentlich freigeben. Die CLI speichert sensible Anmeldedaten in auth.json pro Profil auf dem Server. Schütze den Profilordner und seine Sicherungen. Keine Anmeldelinks oder Gerätecodes weitergeben.

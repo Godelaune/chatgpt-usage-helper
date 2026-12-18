@@ -23,16 +23,20 @@ test('Zwei getrennte Profile, Neustart, Zugriffsschutz und Entfernen',{timeout:3
   await writeFile(cli,`
     import {createInterface} from 'node:readline'
     import {basename} from 'node:path'
+    import {writeFileSync} from 'node:fs'
     const send=x=>console.log(JSON.stringify(x))
     for await(const line of createInterface({input:process.stdin})){
       const {id,method,params}=JSON.parse(line)
       if(!id)continue
       let result={}
       if(method==='account/login/start'){
+        const forced=process.argv.find(arg=>arg.startsWith('forced_chatgpt_workspace_id='))
+        const account_id=forced?JSON.parse(forced.split('=')[1]):basename(process.env.CODEX_HOME)
+        writeFileSync('auth.json',JSON.stringify({tokens:{account_id}}))
         result=params.type==='chatgpt'?{authUrl:'https://auth.openai.com/'}:{verificationUrl:'https://auth.openai.com/codex/device',userCode:'TEST'}
         send({method:'account/login/completed',params:{success:true}})
       }
-      if(method==='account/read')result={account:{email:basename(process.env.CODEX_HOME)+'@example.com'}}
+      if(method==='account/read')result={account:{email:'same@example.com',planType:'team'}}
       if(method==='account/rateLimits/read')result={rateLimits:{primary:{usedPercent:17,windowDurationMins:300}}}
       send({id,result})
     }
@@ -54,7 +58,7 @@ test('Zwei getrennte Profile, Neustart, Zugriffsschutz und Entfernen',{timeout:3
   assert.equal((await fetch(base+'accounts')).status,403)
   assert.equal((await fetch(base+'accounts',{headers:{'X-Quota':'1',Origin:'https://example.org'}})).status,403)
   for(const device of [false,true]){
-    const r=await api('login',{device,label:device?'B':'A'})
+    const r=await api('login',{device,label:device?'B':'A',workspace:device?'00000000-0000-4000-8000-000000000001':''})
     assert.equal(r.userCode,device?'TEST':null)
     while((await api('status',{id:r.id})).status==='waiting')await new Promise(r=>setTimeout(r,50))
   }
@@ -62,15 +66,21 @@ test('Zwei getrennte Profile, Neustart, Zugriffsschutz und Entfernen',{timeout:3
     let a
     do{await new Promise(r=>setTimeout(r,100));a=await api('accounts')}while(a.some(x=>x.busy))
     assert.equal(a.length,2)
-    assert.notEqual(a[0].email,a[1].email)
+    assert.equal(a[0].email,a[1].email)
+    assert.notEqual(a[0].workspaceHint,a[1].workspaceHint)
+    assert.equal(a.find(x=>x.label==='B').workspaceHint,'00000001')
+    assert.ok(a.every(x=>x.plan==='Business'&&!x.duplicate))
     assert.equal(a[0].short.left,83)
     assert.equal(a[0].week,null)
     return a
   }
-  await loaded()
+  const first=(await loaded()).find(x=>x.label==='A')
+  await api('rename',{id:first.id,label:'Beispiel GmbH'})
   await stop()
   await start()
   const a=await loaded()
+  assert.equal(a.find(x=>x.id===first.id).label,'Beispiel GmbH')
+  assert.equal((await api('status',{id:first.id})).status,'ok')
   await api('remove',{id:a[0].id})
   assert.equal((await api('accounts')).length,1)
 })

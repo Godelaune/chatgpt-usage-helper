@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto'
 import {join,resolve} from 'node:path'
 import {homedir} from 'node:os'
 import {mkdir,readdir,readFile,writeFile,rm} from 'node:fs/promises'
-import {connect} from './codex.js'
+import {connect,workspaceId} from './codex.js'
 
 process.umask(0o077)
 const root=resolve(process.env.QUOTA_HOME || join(homedir(),'.quota-monitor'))
@@ -18,7 +18,7 @@ for(const entry of await readdir(root,{withFileTypes:true})){
   const id=entry.name
   try{
     const label=await readFile(join(directory(id),'label'),'utf8')
-    accounts.set(id,{id,label})
+    accounts.set(id,{id,label,workspace:await workspaceId(directory(id))})
   }catch(e){if(e.code!=='ENOENT')throw e}
 }
 
@@ -43,13 +43,13 @@ function refresh(a){
   })()
   return a.task
 }
-async function startLogin(label,device){
+async function startLogin(label,device,workspace){
   const id=randomUUID()
   const home=directory(id)
   await mkdir(home,{mode:0o700})
   let c
   try{
-    c=await connect(home)
+    c=await connect(home,workspace)
     const {verificationUrl,userCode,done}=await c.login(device)
     const job={status:'waiting',cancel:()=>c.close()}
     jobs.set(id,job)
@@ -57,9 +57,10 @@ async function startLogin(label,device){
       try{
         const success=await done
         await c.close()
-        if(!success || job.cancelled) throw Error()
+        const actual=await workspaceId(home)
+        if(!success || job.cancelled || (workspace && actual?.toLowerCase()!==workspace)) throw Error()
         await writeFile(join(home,'label'),label)
-        const a={id,label}
+        const a={id,label,workspace:actual}
         accounts.set(id,a)
         refresh(a)
         job.status='ok'
@@ -95,18 +96,32 @@ const server=http.createServer(async(req,res)=>{
     }
     if(req.headers['x-quota']!=='1')return json({},403)
     if(req.method==='GET' && path==='/api/accounts'){
-      return json([...accounts.values()].map(({task,...a})=>({...a,busy:!!task})))
+      const seen=new Set()
+      return json([...accounts.values()].map(({task,workspace,...a})=>{
+        const key=workspace && a.email && JSON.stringify([workspace,a.email.toLowerCase()])
+        const duplicate=!!key && seen.has(key)
+        if(key)seen.add(key)
+        return {...a,workspaceHint:workspace?.slice(-8),duplicate,busy:!!task}
+      }))
     }
     if(req.method!=='POST')return json({},404)
     let body=''
     req.setEncoding('utf8')
     for await(const part of req){body+=part;if(body.length>2048)return json({},413)}
-    const {id,label,device}=JSON.parse(body||'{}')
+    const {id,label,device,workspace=''}=JSON.parse(body||'{}')
+    const name=String(label||'').trim().slice(0,50)
+    if(path==='/api/rename' && accounts.has(id)){
+      const a=accounts.get(id)
+      await writeFile(join(directory(id),'label'),name)
+      a.label=name
+      return json({})
+    }
     if(path==='/api/login'){
-      try{return json(await startLogin(String(label||'').trim().slice(0,50),device===true))}
+      if(typeof workspace!=='string'||(workspace&&!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(workspace)))return json({error:'Bitte eine gültige Workspace-ID eingeben.'},400)
+      try{return json(await startLogin(name,device===true,workspace.toLowerCase()))}
       catch(e){return json({error:e.message},502)}
     }
-    if(path==='/api/status')return json({status:jobs.get(id)?.status||'failed'})
+    if(path==='/api/status')return json({status:accounts.has(id)?'ok':jobs.get(id)?.status||'failed'})
     if(path==='/api/cancel'){
       const job=jobs.get(id)
       if(job?.status==='waiting'){job.cancelled=true;await job.cancel()}

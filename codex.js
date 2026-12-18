@@ -2,6 +2,7 @@ import {spawn} from 'node:child_process'
 import {createInterface} from 'node:readline'
 import {once} from 'node:events'
 import {existsSync} from 'node:fs'
+import {readFile} from 'node:fs/promises'
 import {join,delimiter} from 'node:path'
 
 export function windows(data) {
@@ -16,7 +17,14 @@ export function windows(data) {
   return {short:find(300), week:find(10080)}
 }
 
-export async function connect(home) {
+export async function workspaceId(home){
+  try{
+    const data=JSON.parse(await readFile(join(home,'auth.json'),'utf8'))
+    return data.tokens?.account_id || null
+  }catch{return null}
+}
+
+export async function connect(home,workspace='') {
   const env = {...process.env,CODEX_HOME:home}
   for (const key of ['OPENAI_API_KEY','CODEX_API_KEY','CODEX_ACCESS_TOKEN','CODEX_INTERNAL_ORIGINATOR_OVERRIDE']) delete env[key]
   let bin = process.env.CODEX_BIN || 'codex'
@@ -29,6 +37,7 @@ export async function connect(home) {
     }
   }
   const args = ['app-server','-c','cli_auth_credentials_store="file"']
+  if(workspace)args.push('-c','forced_chatgpt_workspace_id='+JSON.stringify(workspace))
   if (process.platform==='win32' && /\.cmd$/i.test(bin)) {
     throw Error('Bitte CODEX_BIN auf codex.exe oder codex.js setzen.')
   }
@@ -84,7 +93,7 @@ export async function connect(home) {
       close,
       async login(device=false){
         const done=wait('login','',15*60*1000).then(r=>!!r.success,()=>false)
-        const result=await request('account/login/start',{type:device?'chatgptDeviceCode':'chatgpt'},'Anmeldung fehlgeschlagen. Netzwerk und Codex-Version prüfen oder andere Anmeldemethode wählen.')
+        const result=await request('account/login/start',device?{type:'chatgptDeviceCode'}:{type:'chatgpt',codexStreamlinedLogin:false},'Anmeldung fehlgeschlagen. Netzwerk und Codex-Version prüfen oder andere Anmeldemethode wählen.')
         const verificationUrl=device?result.verificationUrl:result.authUrl
         const userCode=device?result.userCode:null
         if(!verificationUrl || !['https://auth.openai.com','https://chatgpt.com'].includes(new URL(verificationUrl).origin) || (device && !userCode)) throw Error('Ungültige Anmeldeantwort.')
@@ -94,7 +103,8 @@ export async function connect(home) {
         const {account}=await request('account/read',{refreshToken:false},'Konto konnte nicht gelesen werden.')
         if(!account?.email) throw Error('Bitte das Konto erneut verbinden.')
         const data=await request('account/rateLimits/read',{},'Abruf fehlgeschlagen. Verbindung und Anmeldung prüfen.')
-        return {email:account.email,plan:account.planType,...windows(data),updated:Date.now()}
+        const plan=['team','business'].includes(account.planType?.toLowerCase())?'Business':account.planType
+        return {email:account.email,plan,workspaceName:account.workspaceName||account.accountName,...windows(data),updated:Date.now()}
       }
     }
   }catch(e){await close();throw e}

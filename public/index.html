@@ -37,8 +37,13 @@
 <h2>Konto verbinden</h2>
 <div id="choices">
 <p>Melde dich bei OpenAI mit dem gewünschten ChatGPT-Konto an. Für weitere Konten kannst du den Anmeldelink in einem privaten Browserfenster öffnen.</p>
-<label for="label">Kontoname <small>(optional)</small></label>
-<input id="label" maxlength="50" placeholder="z. B. Privat oder Arbeit">
+<label for="label">Konto- oder Firmenname <small>(optional)</small></label>
+<input id="label" maxlength="50" placeholder="z. B. Musterfirma">
+<details id="business"><summary>Mehrere Business-Workspaces?</summary>
+<small>Verbinde jeden Workspace einzeln. Falls OpenAI immer denselben auswählt, gib hier die ID des gewünschten ChatGPT-Workspaces ein. Frage bei Bedarf deinen Workspace-Admin.</small>
+<label for="workspace">Workspace-ID (optional)</label>
+<input id="workspace" maxlength="36" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+</details>
 <button id="direct" class="primary">Mit ChatGPT anmelden ↗</button>
 <button id="device">Mit Gerätecode verbinden</button>
 <small>Wähle den Gerätecode, wenn der Server auf einem anderen Rechner läuft.</small>
@@ -51,4 +56,7 @@
 </div>
 </dialog>
 <dialog id="remove"><h2>Konto entfernen?</h2><p></p><button id="confirm">Lokal entfernen</button><button class="close">Abbrechen</button></dialog>
+<dialog id="rename"><h2>Anzeigename ändern</h2><p>Gib einen lokalen Namen für dieses Konto oder Unternehmen ein.</p>
+<label for="newName">Konto- oder Firmenname</label>
+<input id="newName" maxlength="50"><button class="primary" id="saveName">Speichern</button><button class="close">Abbrechen</button></dialog>
 </body></html>
