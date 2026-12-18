@@ -28,7 +28,10 @@ export function plan(accounts,now,offset=0){
     const score=issue?0:Math.min(s,w)
     return {account,name,issue,ready,availableFrom,events,s,w,score}
   })
-  const best=rows.filter(r=>r.score>0).sort((a,b)=>b.score-a.score||b.w-a.w||
-    (a.events.find(e=>e.time>at)?.time??Infinity)-(b.events.find(e=>e.time>at)?.time??Infinity))[0]
+  const next=r=>r.events.find(e=>e.time>at)?.time??Infinity
+  rows.sort((a,b)=>b.score-a.score ||
+    (a.score ? b.w-a.w || next(a)-next(b) :
+      Number(!!a.issue)-Number(!!b.issue) || a.availableFrom-b.availableFrom))
+  const best=rows.find(r=>r.score>0)
   return {rows,best,at}
 }

@@ -50,6 +50,12 @@ $('timeline').onclick=()=>switchView(true)
 $('cursor').oninput=()=>drawPlan(demo?sample:accounts)
 $('backNow').onclick=()=>{$('cursor').value=0;$('cursor').oninput()}
 const pct=n=>n==null?'—':n.toLocaleString('de-DE')+' %'
+function weekBar(left){
+  const bar=element('i','weekBar')
+  bar.setAttribute('aria-hidden','true')
+  bar.style.setProperty('--left',left+'%')
+  return bar
+}
 function drawPlan(data){
   const start=demo?now:Date.now()
   const offset=Number($('cursor').value)
@@ -67,11 +73,24 @@ function drawPlan(data){
     const {account:a}=r
     const row=element('article','planGrid lane'+(r===best?' picked':''))
     const info=element('div','laneInfo')
-    info.append(element('strong','',r.name))
+    const name=element('strong','',r.name)
+    const dot=element('span','state '+(r.issue?'unknown':r.ready?'usable':'blocked'))
+    dot.title=r.issue||(r.ready?'Jetzt nutzbar':'Jetzt erschöpft')
+    dot.setAttribute('role','img')
+    dot.setAttribute('aria-label',dot.title)
+    name.append(dot)
+    info.append(name)
     const id=[a.email!==r.name?a.email:null,a.workspaceHint?'…'+a.workspaceHint:null].filter(Boolean).join(' · ')
     if(id)info.append(element('small','',id))
-    info.append(element('span',r.ready?'usable':'blocked',r.issue||(r.ready?'Jetzt nutzbar':'Jetzt erschöpft')),
-      element('div','meta','5 Std. '+pct(a.short?.left)+' · Woche '+pct(a.week?.left)))
+    const graph=element('div','graph')
+    const current=element('div','currentQuota')
+    if(r.ready)current.append(element('span','short','5 h '+pct(a.short.left)))
+    if(!r.issue){
+      const week=element('span','week','Woche '+pct(a.week.left))
+      week.append(weekBar(a.week.left))
+      current.append(week)
+    }
+    current.title='Aktueller Rest'
     const track=element('div','track')
     if(r.availableFrom<start+horizon){
       const bar=element('div','openTime')
@@ -85,13 +104,15 @@ function drawPlan(data){
       const point=element('div','point '+event.kind)
       point.style.left=position(event.time)
       const note=element('span','',clock.format(event.time)+' · Woche '+pct(event.weekLeft))
+      if(event.weekLeft!=null)note.append(weekBar(event.weekLeft))
       note.style.transform='translateX(-'+position(event.time)+')'
       point.title=(event.kind==='week'?'Wochenreset':'5-Std.-Reset')+' um '+clock.format(event.time)+' Uhr · Wochenrest danach '+pct(event.weekLeft)
       point.append(note)
       track.append(point)
     }
-    if(!r.events.length)track.append(element('span','noReset',r.issue||'Kein Reset in diesem Zeitraum gemeldet'))
-    row.append(info,track)
+    if(!r.events.length)track.append(element('span','noReset',r.issue||'Kein Reset gemeldet'))
+    graph.append(current,track)
+    row.append(info,graph)
     return row
   }))
 }

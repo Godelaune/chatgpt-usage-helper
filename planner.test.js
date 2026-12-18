@@ -16,13 +16,22 @@ test('Bei zwei leeren Fenstern zählt der spätere Reset, inklusive Ende des Zei
   const a=profile(0,0,2,6)
   const b=profile(55,20,3,7)
   const {rows,best}=plan([a,b],now)
-  assert.equal(rows[0].ready,false)
-  assert.equal(rows[0].availableFrom,now+6*hour)
-  assert.equal(rows[0].events.length,2)
-  assert.equal(rows[1].events.length,1)
+  assert.equal(rows[1].ready,false)
+  assert.equal(rows[1].availableFrom,now+6*hour)
+  assert.equal(rows[1].events.length,2)
+  assert.equal(rows[0].events.length,1)
   assert.equal(best.account,b)
   assert.equal(plan([a],now,359).best,undefined)
   assert.equal(plan([a,b],now,360).best.account,a)
+})
+
+test('Reihenfolge folgt Regler, Wochenrest und nächster Verfügbarkeit',()=>{
+  const a=profile(30,40,1,24),b=profile(30,80,3,24)
+  const c=profile(0,20,4,24),d=profile(0,50,2,24)
+  const bad={...a,error:'offline'}
+  const order=m=>plan([bad,c,a,d,b],now,m).rows.map(r=>r.account)
+  assert.deepEqual(order(0),[b,a,d,c,bad])
+  assert.deepEqual(order(60),[a,b,d,c,bad])
 })
 
 test('Empfehlung wechselt nach dem Reset und schließt unsichere Daten aus',()=>{
