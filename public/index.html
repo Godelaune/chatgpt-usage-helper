@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quota · Codex-Kontingente</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/app.js"></script>
 </head>
@@ -20,6 +21,20 @@
 <button class="primary" id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Konto hinzufügen</button></div>
 </section>
 <p id="alert" role="alert" hidden></p>
+<div id="views" hidden role="group" aria-label="Ansicht">
+<button id="overview" aria-pressed="true">Übersicht</button>
+<button id="timeline" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 5h9M9 12h12M3 19h13"/></svg>Zeitleiste · 6 Std.</button>
+</div>
+<section id="planner" hidden>
+<div class="advice"><div id="choice"></div><div id="reason"></div></div>
+<div class="schedule">
+<div class="planTop"><h2>Nächste 6 Stunden</h2><div class="key"><span>5-Std.-Reset</span><span>Wochenreset</span><span>Nutzbar</span></div></div>
+<div class="planGrid controls"><div><strong id="when"></strong><button class="ghost" id="backNow">Zurück zu jetzt</button></div>
+<div><input id="cursor" type="range" min="0" max="360" step="1" value="0" aria-label="Zeitpunkt für die Kontoempfehlung"><div id="ticks" class="ticks"></div></div></div>
+<div id="lanes"></div>
+<div class="footnote">Ziehe den Regler für eine Empfehlung zu einer anderen Uhrzeit. Die Prognose nimmt an, dass bis dahin kein weiterer Verbrauch anfällt. Ein 5-Std.-Reset allein ändert den Wochenrest nicht. Nur gemeldete Resets werden angezeigt.</div>
+</div>
+</section>
 <section id="empty" hidden>
 <div class="art" aria-hidden="true"><div class="tile back"></div><div class="tile middle"></div><div class="tile front"><i></i><b></b><b></b></div></div>
 <h2>Dein erstes Konto verbinden</h2>

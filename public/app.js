@@ -1,8 +1,9 @@
+import {plan,hour,horizon} from './planner.js'
 const $=id=>document.getElementById(id)
 const login=$('login')
 let demo=false, accounts=[], timer, attempt, selected
 const now=Date.now()
-const sample=[['Privat','alex',82,61,163,4690],['Arbeit','team',36,78,87,7610],['Projekte','studio',12,42,44,1870]].map(([label,name,s,w,x,y])=>({
+const sample=[['Privat','alex',82,61,163,4690],['Arbeit','team',36,78,87,265],['Projekte','studio',0,42,44,1870]].map(([label,name,s,w,x,y])=>({
   label,email:name+'@example.com',plan:name==='team'?'Business':'Plus',updated:now,
   short:{left:s,reset:now+x*60000},week:{left:w,reset:now+y*60000}
 }))
@@ -37,13 +38,75 @@ function metric(w,title,cls){
   cell.append(value,bar,time)
   return cell
 }
+let timeline=location.hash==='#zeitleiste'
+function switchView(value){
+  timeline=value
+  history.replaceState(null,'',value?'#zeitleiste':location.pathname)
+  $('cursor').value=0
+  render()
+}
+$('overview').onclick=()=>switchView(false)
+$('timeline').onclick=()=>switchView(true)
+$('cursor').oninput=()=>drawPlan(demo?sample:accounts)
+$('backNow').onclick=()=>{$('cursor').value=0;$('cursor').oninput()}
+const pct=n=>n==null?'—':n.toLocaleString('de-DE')+' %'
+function drawPlan(data){
+  const start=demo?now:Date.now()
+  const offset=Number($('cursor').value)
+  const {rows,best,at}=plan(data,start,offset)
+  const position=t=>100*(t-start)/horizon+'%'
+  const time=offset?'Um '+clock.format(at)+' Uhr':'Jetzt'
+  $('when').textContent=time+' · '+rows.filter(r=>r.score>0).length+' nutzbar'
+  $('backNow').hidden=!offset
+  $('cursor').setAttribute('aria-valuetext',clock.format(at)+' Uhr')
+  $('choice').textContent=best?time+' empfohlen · '+best.name:time+' keine sichere Empfehlung'
+  const identity=best?[best.account.email!==best.name?best.account.email:null,best.account.workspaceHint?'…'+best.account.workspaceHint:null].filter(Boolean).join(' · '):''
+  $('reason').textContent=best?(identity?identity+' · ':'')+'5 Std. '+pct(best.s)+' · Woche '+pct(best.w)+' übrig. Bevorzugt wird das Konto mit der größten Reserve im knapperen der beiden Limits.':'Beide Kontingente müssen verfügbar und aktuell sein.'
+  $('ticks').replaceChildren(...Array.from({length:7},(_,i)=>element('span','',clock.format(start+i*hour))))
+  $('lanes').replaceChildren(...rows.map(r=>{
+    const {account:a}=r
+    const row=element('article','planGrid lane'+(r===best?' picked':''))
+    const info=element('div','laneInfo')
+    info.append(element('strong','',r.name))
+    const id=[a.email!==r.name?a.email:null,a.workspaceHint?'…'+a.workspaceHint:null].filter(Boolean).join(' · ')
+    if(id)info.append(element('small','',id))
+    info.append(element('span',r.ready?'usable':'blocked',r.issue||(r.ready?'Jetzt nutzbar':'Jetzt erschöpft')),
+      element('div','meta','5 Std. '+pct(a.short?.left)+' · Woche '+pct(a.week?.left)))
+    const track=element('div','track')
+    if(r.availableFrom<start+horizon){
+      const bar=element('div','openTime')
+      bar.style.left=position(r.availableFrom)
+      track.append(bar)
+    }
+    const cursor=element('div','pointer')
+    cursor.style.left=position(at)
+    track.append(cursor)
+    for(const event of r.events){
+      const point=element('div','point '+event.kind)
+      point.style.left=position(event.time)
+      const note=element('span','',clock.format(event.time)+' · Woche '+pct(event.weekLeft))
+      note.style.transform='translateX(-'+position(event.time)+')'
+      point.title=(event.kind==='week'?'Wochenreset':'5-Std.-Reset')+' um '+clock.format(event.time)+' Uhr · Wochenrest danach '+pct(event.weekLeft)
+      point.append(note)
+      track.append(point)
+    }
+    if(!r.events.length)track.append(element('span','noReset',r.issue||'Kein Reset in diesem Zeitraum gemeldet'))
+    row.append(info,track)
+    return row
+  }))
+}
 function render(){
   const data=demo?sample:accounts
   const busy=data.some(a=>a.busy)
   $('demo').textContent=demo?'Demo beenden':'Demo ansehen'
   $('subtitle').textContent=demo?'Demo mit Beispieldaten':data.length?data.length+(data.length===1?' ChatGPT-Konto':' ChatGPT-Konten')+' · Codex-Nutzung':'Verfügbare Codex-Nutzung deiner ChatGPT-Konten'
   $('empty').hidden=!!data.length
-  $('list').hidden=!data.length
+  $('views').hidden=!data.length
+  $('overview').setAttribute('aria-pressed',String(!timeline))
+  $('timeline').setAttribute('aria-pressed',String(timeline))
+  $('list').hidden=!data.length||timeline
+  $('planner').hidden=!data.length||!timeline
+  if(timeline&&data.length)drawPlan(data)
   $('refresh').hidden=demo||!data.length
   $('refresh').disabled=busy
   $('status').textContent=demo?'Beispieldaten · keine Live-Werte':busy?'Wird aktualisiert …':data.length?'Automatische Aktualisierung alle 5 Minuten':''
@@ -186,5 +249,13 @@ function complete(current){
 window.addEventListener('focus',()=>load())
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})
 setInterval(()=>{if(!demo)load(true)},300000)
-setInterval(()=>{if(!document.querySelector('button.delete:focus'))render()},30000)
+let lastResetCheck=0
+setInterval(()=>{
+  const time=Date.now()
+  const due=accounts.some(a=>[a.short,a.week].some(w=>w?.reset && w.reset<=time && w.reset>a.updated))
+  if(!demo && due && time-lastResetCheck>=60000 && !accounts.some(a=>a.busy)){
+    lastResetCheck=time
+    load(true)
+  }else if(!document.querySelector('button.delete:focus'))render()
+},15000)
 load()

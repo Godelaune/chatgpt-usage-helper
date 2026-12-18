@@ -51,6 +51,14 @@ Nur auf einem vertrauenswürdigen Einzelbenutzersystem betreiben. Der Dienst lau
 | QUOTA_HOME | ~/.quota-monitor | Eigener Datenordner außerhalb des Projekts |
 | CODEX_BIN | codex | Optionaler absoluter Pfad zum Programm oder zur npm-Datei codex.js |
 
+## Zeitleiste und Kontoauswahl
+
+Unter „Zeitleiste · 6 Std.“ zeigt der grüne Balken, wann beide Kontingente nutzbar sind. Violette Markierungen stehen für 5-Stunden-Resets und türkise für Wochenresets. Die Prozentzahl am jeweiligen Termin ist der erwartete Wochenrest direkt danach. Der Regler verschiebt die Empfehlung minutengenau. „Zurück zu jetzt“ zeigt wieder die aktuelle Empfehlung.
+
+Für jedes nutzbare Konto vergleicht Quota die beiden verbleibenden Prozentwerte. Es empfiehlt das Konto mit dem höchsten kleineren Wert. Bei Gleichstand zählen zuerst der größere Wochenrest und dann der frühere angezeigte Reset. Fehlende, fehlerhafte, über zehn Minuten alte oder doppelte Profile werden von der Empfehlung ausgeschlossen.
+
+Die Vorschau nimmt keinen weiteren Verbrauch an. Ein Wochenreset setzt den Wochenrest auf 100 Prozent, ein einzelner 5-Stunden-Reset lässt ihn unverändert. Die Anzeige verwendet nur gemeldete Termine. Der nächste Beginn eines nutzungsabhängigen Zeitfensters ist vorab unbekannt. Prozentwerte verschiedener Tarife können unterschiedliche absolute Nutzungsmengen bedeuten.
+
 ## Beenden und erneut starten
 
 Beende den Server im Terminal mit Strg+C. Beim nächsten Start genügt im Projektordner:
