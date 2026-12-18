@@ -4,6 +4,8 @@ Quota zeigt die Codex-Kontingente mehrerer ChatGPT-Konten im Browser. Pro Konto 
 
 Quota ist ein unabhängiges Community-Projekt. Die Anwendung läuft lokal und benötigt für Live-Daten eine Anmeldung bei OpenAI. Der optionale Link „Codex Reset“ führt zu einer externen Website. Quota übermittelt über diesen Link keine Kontodaten.
 
+![Quota im Demomodus mit Kontoempfehlung und den Reset-Zeiten dreier Konten für die nächsten sechs Stunden](docs/zeitleiste.png)
+
 ## Start
 
 Benötigt werden Node.js ab 22 und eine aktuelle [Codex CLI](https://developers.openai.com/codex/cli/) im PATH. Für die Webanwendung selbst sind keine npm-Abhängigkeiten erforderlich.
