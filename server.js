@@ -76,6 +76,7 @@ async function startLogin(label,device,workspace){
 }
 const assets=new Map([['/',['index.html','text/html']],['/app.js',['app.js','text/javascript']],['/style.css',['style.css','text/css']]])
 assets.set('/planner.js',['planner.js','text/javascript'])
+assets.set('/theme.js',['theme.js','text/javascript'])
 assets.set('/favicon.svg',['favicon.svg','image/svg+xml'])
 const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store')
