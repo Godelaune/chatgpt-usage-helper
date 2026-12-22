@@ -33,7 +33,7 @@ Bei bereits vorhandenem Projekt wechsle direkt in den Projektordner. Wenn die Co
 ssh -N -L 3210:127.0.0.1:3210 benutzer@server
 ~~~
 
-Die Anmeldung autorisiert die Codex CLI für das jeweilige Konto. Sie ist kein Zugriffsschutz für das Dashboard. Das Backend nutzt den [Codex App Server](https://developers.openai.com/codex/app-server/) über stdio mit account/login/start, account/read und account/rateLimits/read. Die Oberfläche fordert alle fünf Minuten neue Werte an, solange sie aktiv ist. Nach einem Abruffehler sind alte Werte als veraltet markiert. Bei abgelaufener Anmeldung das betroffene Profil entfernen und neu verbinden.
+Die Anmeldung autorisiert die Codex CLI für das jeweilige Konto. Sie ist kein Zugriffsschutz für das Dashboard. Das Backend nutzt den [Codex App Server](https://developers.openai.com/codex/app-server/) über stdio mit account/login/start, account/read und account/rateLimits/read. Die Oberfläche fordert alle fünf Minuten neue Werte an, solange sie aktiv ist. Nach einem Abruffehler sind alte Werte als veraltet markiert. Klicke bei abgelaufener Anmeldung in der Übersicht oder Zeitleiste auf „Erneut anmelden“. Wähle dasselbe Konto. Quota prüft die gespeicherte E-Mail-Adresse und den Workspace, sofern bekannt, bevor es die Anmeldedaten ersetzt.
 
 ## Mehrere Business-Workspaces
 
@@ -71,7 +71,7 @@ Beende den Server im Terminal mit Strg+C. Beim nächsten Start genügt im Projek
 npm start
 ~~~
 
-Die verbundenen Konten werden beim Start aus den lokalen Profilen geladen. Um den aktuellen Stand sofort abzurufen, klicke in der Übersicht auf den kreisförmigen Pfeil.
+Quota speichert Anzeigename, E-Mail-Adresse, Tarif und Workspace-Daten lokal als separate JSON-Datei je Konto im Datenverzeichnis. So bleibt der Eintrag auch bei Verlust des einzelnen Profilordners sichtbar. „Lokal entfernen“ löscht auch diese Datei. Bestehende Profile werden beim Serverstart übernommen, fehlende Kontodaten beim nächsten erfolgreichen Kontoabruf ergänzt. Um den aktuellen Stand sofort abzurufen, klicke in der Übersicht auf den kreisförmigen Pfeil.
 
 ## Häufige Probleme
 

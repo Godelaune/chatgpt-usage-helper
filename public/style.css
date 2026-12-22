@@ -72,6 +72,7 @@ dialog{padding:30px;width:min(440px,93%);color:inherit;overflow:auto}
 dialog::backdrop{background:#16162d66;backdrop-filter:blur(3px)}
 dialog button,dialog a,input{width:100%;margin:12px 0 0}
 dialog small{display:block;margin-top:10px}
+#reconnectInfo{overflow-wrap:anywhere}
 label small{display:inline}
 dialog .ghost{position:absolute;right:12px;top:10px;margin:0;width:40px;font-size:23px}
 input{margin:6px 0 10px}

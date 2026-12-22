@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {windows} from './codex.js'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
-import {mkdtemp,rm,writeFile} from 'node:fs/promises'
+import {mkdtemp,rm,writeFile,readFile} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 
 test('Dauer statt Reihenfolge, leere Werte und anderer Limit-Typ',()=>{
@@ -23,7 +23,7 @@ test('Zwei getrennte Profile, Neustart, Zugriffsschutz und Entfernen',{timeout:3
   await writeFile(cli,`
     import {createInterface} from 'node:readline'
     import {basename} from 'node:path'
-    import {writeFileSync} from 'node:fs'
+    import {writeFileSync,existsSync} from 'node:fs'
     const send=x=>console.log(JSON.stringify(x))
     for await(const line of createInterface({input:process.stdin})){
       const {id,method,params}=JSON.parse(line)
@@ -36,7 +36,7 @@ test('Zwei getrennte Profile, Neustart, Zugriffsschutz und Entfernen',{timeout:3
         result=params.type==='chatgpt'?{authUrl:'https://auth.openai.com/'}:{verificationUrl:'https://auth.openai.com/codex/device',userCode:'TEST'}
         send({method:'account/login/completed',params:{success:true}})
       }
-      if(method==='account/read')result={account:{email:'same@example.com',planType:'team'}}
+      if(method==='account/read')result={account:{email:existsSync('../wrong')?'other@example.com':'same@example.com',planType:'team'}}
       if(method==='account/rateLimits/read')result={rateLimits:{primary:{usedPercent:17,windowDurationMins:300}}}
       send({id,result})
     }
@@ -77,10 +77,51 @@ test('Zwei getrennte Profile, Neustart, Zugriffsschutz und Entfernen',{timeout:3
   const first=(await loaded()).find(x=>x.label==='A')
   await api('rename',{id:first.id,label:'Beispiel GmbH'})
   await stop()
+  // Simulate a profile created before separate account metadata existed.
+  await writeFile(join(root,first.id,'label'),'Beispiel GmbH')
+  await rm(join(root,first.id+'.json'))
   await start()
   const a=await loaded()
   assert.equal(a.find(x=>x.id===first.id).label,'Beispiel GmbH')
   assert.equal((await api('status',{id:first.id})).status,'ok')
-  await api('remove',{id:a[0].id})
+  await stop()
+  await rm(join(root,first.id),{recursive:true})
+  await start()
+  let profiles
+  do{
+    await new Promise(r=>setTimeout(r,50))
+    profiles=await api('accounts')
+  }while(profiles.some(x=>x.busy))
+  const missing=profiles.find(x=>x.id===first.id)
+  assert.equal(missing.label,'Beispiel GmbH')
+  assert.equal(missing.email,'same@example.com')
+  assert.ok(missing.error)
+  async function reconnect(){
+    const {id}=await api('login',{id:first.id,device:true})
+    let result
+    do{
+      await new Promise(r=>setTimeout(r,50))
+      result=await api('status',{id})
+    }while(result.status==='waiting')
+    return result.status
+  }
+  await writeFile(join(root,'wrong'),'')
+  assert.equal(await reconnect(),'failed')
+  await rm(join(root,'wrong'))
+  assert.equal(await reconnect(),'ok')
+  assert.equal((await loaded()).find(x=>x.id===first.id).label,'Beispiel GmbH')
+  const auth=join(root,first.id,'auth.json')
+  await writeFile(auth,'{}')
+  await api('refresh',{})
+  await writeFile(join(root,'wrong'),'')
+  assert.equal(await reconnect(),'failed')
+  assert.equal(await readFile(auth,'utf8'),'{}')
+  await rm(join(root,'wrong'))
+  assert.equal(await reconnect(),'ok')
+  await api('refresh',{})
+  assert.equal((await loaded()).find(x=>x.id===first.id).error,null)
+  await api('remove',{id:first.id})
+  await stop()
+  await start()
   assert.equal((await api('accounts')).length,1)
 })

@@ -85,6 +85,7 @@ function drawPlan(data){
     info.append(name)
     const id=[a.email!==r.name?a.email:null,a.workspaceHint?'…'+a.workspaceHint:null].filter(Boolean).join(' · ')
     if(id)info.append(element('small','',id))
+    if(a.error&&!demo)info.append(reconnectButton(a))
     const track=element('div','track')
     if(r.availableFrom<start+horizon){
       const bar=element('div','openTime')
@@ -108,6 +109,11 @@ function drawPlan(data){
     row.append(info,track)
     return row
   }))
+}
+function reconnectButton(a){
+  const btn=element('button','ghost edit','Erneut anmelden')
+  btn.onclick=()=>openLogin(a)
+  return btn
 }
 function render(){
   const data=demo?sample:accounts
@@ -142,6 +148,7 @@ function render(){
         $('rename').showModal()
       }
       details.append(edit)
+      if(a.error)details.append(reconnectButton(a))
     }
     if(a.updated)details.append(element('span','meta',[a.plan,'Stand '+clock.format(a.updated)+' Uhr'].filter(Boolean).join(' · ')))
     person.append(element('span','avatar',name[0].toUpperCase()),details)
@@ -197,7 +204,14 @@ $('confirm').onclick=async()=>{
 }
 $('demo').onclick=()=>{demo=!demo;render()}
 $('refresh').onclick=()=>load(true)
-$('add').onclick=()=>{
+let reconnect
+$('add').onclick=()=>openLogin()
+function openLogin(a){
+  reconnect=a
+  $('loginTitle').textContent=a?'Erneut anmelden':'Konto verbinden'
+  $('newAccount').hidden=!!a
+  $('reconnectInfo').hidden=!a
+  $('reconnectInfo').textContent=a?'Melde dich wieder mit diesem Konto an. '+[a.label||a.workspaceName,a.email,a.workspaceHint?'Workspace …'+a.workspaceHint:null].filter(Boolean).join(' · '):''
   $('choices').hidden=false
   $('pending').hidden=true
   $('label').value=''
@@ -222,7 +236,7 @@ async function start(device){
   const tab=device?null:window.open('about:blank','_blank')
   if(tab)tab.opener=null
   try{
-    const {id,userCode,verificationUrl}=await api('login',{device,label:$('label').value,workspace:$('workspace').value.trim()})
+    const {id,userCode,verificationUrl}=await api('login',{id:reconnect?.id,device,label:$('label').value,workspace:$('workspace').value.trim()})
     if(current!==attempt){tab?.close();await api('cancel',{id});return}
     current.id=id
     $('url').href=verificationUrl
@@ -235,10 +249,10 @@ async function start(device){
     while(current===attempt){
       await new Promise(resolve=>setTimeout(resolve,1500))
       if(current!==attempt)return
-      let status
-      try{({status}=await api('status',{id}))}catch{load();continue}
+      let status,message
+      try{({status,error:message}=await api('status',{id}))}catch{load();continue}
       if(current!==attempt)return
-      if(status==='failed')throw Error('Anmeldung abgebrochen, abgelaufen oder falscher Workspace. Bitte erneut versuchen.')
+      if(status==='failed')throw Error(message||'Anmeldung abgebrochen, abgelaufen oder falscher Workspace. Bitte erneut versuchen.')
       if(status==='ok'){
         complete(current)
         await load()

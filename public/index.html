@@ -56,8 +56,10 @@
 </main>
 <dialog id="login">
 <button class="close ghost" aria-label="Schließen">×</button>
-<h2>Konto verbinden</h2>
+<h2 id="loginTitle">Konto verbinden</h2>
+<p id="reconnectInfo" hidden></p>
 <div id="choices">
+<div id="newAccount">
 <p>Melde dich bei OpenAI mit dem gewünschten ChatGPT-Konto an. Für weitere Konten kannst du den Anmeldelink in einem privaten Browserfenster öffnen.</p>
 <label for="label">Konto- oder Firmenname <small>(optional)</small></label>
 <input id="label" maxlength="50" placeholder="z. B. Musterfirma">
@@ -66,6 +68,7 @@
 <label for="workspace">Workspace-ID (optional)</label>
 <input id="workspace" maxlength="36" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
 </details>
+</div>
 <button id="direct" class="primary">Mit ChatGPT anmelden ↗</button>
 <button id="device">Mit Gerätecode verbinden</button>
 <small>Wähle den Gerätecode, wenn der Server auf einem anderen Rechner läuft.</small>

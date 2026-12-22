@@ -86,6 +86,12 @@ export async function connect(home,workspace='') {
     await exited
     clearTimeout(timer)
   }
+  async function identity(){
+    const {account}=await request('account/read',{refreshToken:false},'Konto konnte nicht gelesen werden.')
+    if(!account?.email) throw Error('Bitte das Konto erneut verbinden.')
+    const plan=['team','business'].includes(account.planType?.toLowerCase())?'Business':account.planType
+    return {email:account.email,plan,workspaceName:account.workspaceName||account.accountName}
+  }
   try{
     await request('initialize',{clientInfo:{name:'quota_monitor',title:'Quota',version:'1.0.0'}},'Codex-Initialisierung fehlgeschlagen.')
     send({method:'initialized'})
@@ -99,12 +105,10 @@ export async function connect(home,workspace='') {
         if(!verificationUrl || !['https://auth.openai.com','https://chatgpt.com'].includes(new URL(verificationUrl).origin) || (device && !userCode)) throw Error('Ungültige Anmeldeantwort.')
         return {verificationUrl,userCode,done}
       },
-      async read(){
-        const {account}=await request('account/read',{refreshToken:false},'Konto konnte nicht gelesen werden.')
-        if(!account?.email) throw Error('Bitte das Konto erneut verbinden.')
+      identity,
+      async limits(){
         const data=await request('account/rateLimits/read',{},'Abruf fehlgeschlagen. Verbindung und Anmeldung prüfen.')
-        const plan=['team','business'].includes(account.planType?.toLowerCase())?'Business':account.planType
-        return {email:account.email,plan,workspaceName:account.workspaceName||account.accountName,...windows(data),updated:Date.now()}
+        return {...windows(data),updated:Date.now()}
       }
     }
   }catch(e){await close();throw e}
